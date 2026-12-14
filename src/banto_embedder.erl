@@ -25,6 +25,7 @@ gateway's OpenAI prefix.
 -define(DEFAULT_MODEL, ~"text-embedding-3-small").
 -define(TIMEOUT, 30_000).
 
+-doc "Embed `Text` through the sekisho OpenAI embeddings lane. Needs `base_url` and `api_key` in `Opts`; `model` is optional.".
 -spec embed(binary(), map()) -> {ok, [float()]} | {error, term()}.
 embed(Text, #{base_url := BaseUrl, api_key := ApiKey} = Opts) ->
     ensure_started(),
@@ -55,6 +56,7 @@ embed(Text, #{base_url := BaseUrl, api_key := ApiKey} = Opts) ->
 embed(_Text, _Opts) ->
     {error, {bad_config, missing_base_url_or_api_key}}.
 
+-doc "Map an async httpc result to an embedding, `{error, {http_error, Code}}` for a non-200 reply, or the transport error.".
 handle_result({{_, 200, _}, _Hdrs, RespBody}) -> parse_embedding(RespBody);
 handle_result({{_, Code, _}, _Hdrs, _Body}) -> {error, {http_error, Code}};
 handle_result({error, Reason}) -> {error, Reason}.

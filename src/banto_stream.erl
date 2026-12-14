@@ -8,6 +8,7 @@ panel's `/dashboard/index/stream` to `m:banto_index_stream`.
 
 -export([handle/3]).
 
+-doc "Nova `stream` handler: route the held SSE stream to `m:banto_flow_stream` or `m:banto_index_stream` by request path.".
 -spec handle(tuple(), term(), cowboy_req:req()) -> no_return().
 handle({stream, _Code, _Headers, _Spec} = Stream, Callback, Req) ->
     case cowboy_req:path(Req) of
