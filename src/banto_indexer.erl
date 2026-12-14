@@ -172,6 +172,7 @@ store_chunks(Ctx, Name, Rel, Kind, Parts) ->
             end
     end.
 
+-doc "Build the `{Text, Metadata}` batch for one file's chunks, skipping blank ones. Each item carries `repo`, `path`, `kind` and `chunk` index merged with the chunk's own metadata (pure).".
 items(_Name, _Rel, _Kind, [], _Idx, Acc) ->
     lists:reverse(Acc);
 items(Name, Rel, Kind, [{Part, ChunkMeta} | Rest], Idx, Acc) ->

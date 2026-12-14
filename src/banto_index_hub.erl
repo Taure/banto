@@ -13,6 +13,7 @@ are monitored and dropped when they disconnect.
 -type jobs() :: #{binary() => banto_indexer:progress()}.
 -export_type([jobs/0]).
 
+-doc "Start the hub, registered locally as `banto_index_hub`.".
 -spec start_link() -> {ok, pid()} | {error, term()}.
 start_link() ->
     gen_server:start_link({local, ?MODULE}, ?MODULE, [], []).

@@ -12,6 +12,7 @@ See ADR 0006.
 
 -define(MAX_LINES, 60).
 
+-doc "Split Markdown into heading-bounded sections, each tagged with its heading as `symbol`.".
 -spec chunk(binary()) -> [{binary(), map()}].
 chunk(Content) ->
     Lines = binary:split(Content, ~"\n", [global]),

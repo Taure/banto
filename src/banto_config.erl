@@ -21,12 +21,15 @@ with defaults that keep CI offline and deterministic (stub embedder + stub LLM).
 -export([repo/0, store/0, embedder/0, llm/0, resilient_llm/0, model/0, mcp_port/0, namespace/0]).
 -export([max_distance/0, hybrid/0, llm_retry/0, llm_fallback/0]).
 
+-doc "The kura repo module backing the store (`repo`, default `banto_repo`).".
 -spec repo() -> module().
 repo() -> application:get_env(banto, repo, banto_repo).
 
+-doc "The bunko pgvector store ref over `repo/0`.".
 -spec store() -> bunko_store:ref().
 store() -> {bunko_store_pgvector, #{repo => repo()}}.
 
+-doc "The `bunko_embedder` ref (`embedder`), with the content-hash cache turned on unless `embed_cache` is `false`.".
 -spec embedder() -> bunko_embedder:ref().
 embedder() ->
     Ref = application:get_env(banto, embedder, bunko_embedder_stub),
@@ -40,6 +43,7 @@ embed_cache() -> application:get_env(banto, embed_cache, true).
 with_cache(Mod) when is_atom(Mod) -> {Mod, #{cache => true}};
 with_cache({Mod, Opts}) -> {Mod, Opts#{cache => true}}.
 
+-doc "The raw `gakudan_llm` backend (`llm`, default the offline stub). See `resilient_llm/0` for the wrapped one.".
 -spec llm() -> {module(), map()}.
 llm() -> application:get_env(banto, llm, {gakudan_llm_stub, #{}}).
 
@@ -64,23 +68,30 @@ with_retry(Backend) ->
         Opts when is_map(Opts) -> {gakudan_llm_retry, Opts#{backend => Backend}}
     end.
 
+-doc "The model name sent in completions (`model`).".
 -spec model() -> binary().
 model() -> application:get_env(banto, model, ~"claude-sonnet-4-6").
 
+-doc "The port of the madoguchi MCP HTTP server (`mcp_port`, default 8080).".
 -spec mcp_port() -> pos_integer().
 mcp_port() -> application:get_env(banto, mcp_port, 8080).
 
+-doc "The single bunko namespace all repos are stored under (`namespace`, default `~\"banto\"`).".
 -spec namespace() -> binary().
 namespace() -> application:get_env(banto, namespace, ~"banto").
 
+-doc "Cosine distance above which recall hits are dropped (`max_distance`), or `undefined` to keep all.".
 -spec max_distance() -> number() | undefined.
 max_distance() -> application:get_env(banto, max_distance, undefined).
 
+-doc "Whether recall fuses the keyword and vector lanes (`hybrid`, default `true`).".
 -spec hybrid() -> boolean().
 hybrid() -> application:get_env(banto, hybrid, true).
 
+-doc "Options for the retry wrapper around the LLM backend (`llm_retry`), or `false` to disable it.".
 -spec llm_retry() -> map() | false.
 llm_retry() -> application:get_env(banto, llm_retry, #{max_attempts => 3}).
 
+-doc "Backends tried in order after the primary LLM fails (`llm_fallback`, default `[]`).".
 -spec llm_fallback() -> [{module(), map()}].
 llm_fallback() -> application:get_env(banto, llm_fallback, []).
