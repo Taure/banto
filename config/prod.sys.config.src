@@ -36,6 +36,7 @@
         {repo, banto_repo},
         {namespace, ~"${BANTO_NAMESPACE}"},
         {mcp_port, ${MCP_PORT}},
+        {mcp_ip, {0, 0, 0, 0}},
         {model, ~"${BANTO_MODEL}"},
         {embedder,
             {banto_embedder, #{

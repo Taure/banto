@@ -11,6 +11,7 @@ with defaults that keep CI offline and deterministic (stub embedder + stub LLM).
 | `llm` | `{gakudan_llm_stub, #{}}` | a `gakudan_llm` ref; point at sekisho for real |
 | `model` | `~"claude-sonnet-4-6"` | the model name sent in completions |
 | `mcp_port` | `8080` | the madoguchi MCP server port |
+| `mcp_ip` | `{127, 0, 0, 1}` | the address the MCP server binds; the release sets `{0, 0, 0, 0}` |
 | `max_distance` | `undefined` | drop recall hits whose cosine distance exceeds this |
 | `hybrid` | `true` | fuse keyword (BM25/tsvector) + vector lanes for recall |
 | `embed_cache` | `true` | content-hash embedding cache on the embedder ref |
@@ -18,7 +19,9 @@ with defaults that keep CI offline and deterministic (stub embedder + stub LLM).
 | `llm_fallback` | `[]` | extra `{Mod, Opts}` backends to fall through to after the primary |
 """.
 
--export([repo/0, store/0, embedder/0, llm/0, resilient_llm/0, model/0, mcp_port/0, namespace/0]).
+-export([
+    repo/0, store/0, embedder/0, llm/0, resilient_llm/0, model/0, mcp_port/0, mcp_ip/0, namespace/0
+]).
 -export([max_distance/0, hybrid/0, llm_retry/0, llm_fallback/0]).
 
 -doc "The kura repo module backing the store (`repo`, default `banto_repo`).".
@@ -75,6 +78,10 @@ model() -> application:get_env(banto, model, ~"claude-sonnet-4-6").
 -doc "The port of the madoguchi MCP HTTP server (`mcp_port`, default 8080).".
 -spec mcp_port() -> pos_integer().
 mcp_port() -> application:get_env(banto, mcp_port, 8080).
+
+-doc "The address the MCP HTTP server binds (`mcp_ip`, default loopback). The MCP tools have no authentication.".
+-spec mcp_ip() -> inet:ip_address().
+mcp_ip() -> application:get_env(banto, mcp_ip, {127, 0, 0, 1}).
 
 -doc "The single bunko namespace all repos are stored under (`namespace`, default `~\"banto\"`).".
 -spec namespace() -> binary().
