@@ -19,8 +19,49 @@ deletes its previous memories, so the operation is idempotent per repo.
 -export_type([progress/0]).
 
 %% File types worth indexing for code/doc retrieval.
--define(EXTS, [~".erl", ~".hrl", ~".ex", ~".exs", ~".md", ~".config", ~".src", ~".app"]).
--define(SKIP_DIRS, [~"_build", ~".git", ~"deps", ~"_checkouts", ~"node_modules", ~"doc"]).
+-define(EXTS, [
+    ~".erl",
+    ~".hrl",
+    ~".ex",
+    ~".exs",
+    ~".md",
+    ~".config",
+    ~".src",
+    ~".app",
+    ~".lua",
+    ~".dart",
+    ~".ts",
+    ~".js",
+    ~".mjs",
+    ~".cs",
+    ~".cpp",
+    ~".cc",
+    ~".h",
+    ~".hpp",
+    ~".gd",
+    ~".go",
+    ~".script",
+    ~".gui_script",
+    ~".render_script"
+]).
+-define(SKIP_DIRS, [
+    ~"_build",
+    ~".git",
+    ~"deps",
+    ~"_checkouts",
+    ~"node_modules",
+    ~"doc",
+    ~"Library",
+    ~"Intermediate",
+    ~"Saved",
+    ~"Binaries",
+    ~"DerivedDataCache",
+    ~".godot",
+    ~".dart_tool",
+    ~"build",
+    ~"dist",
+    ~"vendor"
+]).
 -define(MAX_BYTES, 262144).
 -define(CHUNK_LINES, 60).
 
@@ -131,6 +172,7 @@ store_chunks(Ctx, Name, Rel, Kind, Parts) ->
             end
     end.
 
+-doc "Build the `{Text, Metadata}` batch for one file's chunks, skipping blank ones. Each item carries `repo`, `path`, `kind` and `chunk` index merged with the chunk's own metadata (pure).".
 items(_Name, _Rel, _Kind, [], _Idx, Acc) ->
     lists:reverse(Acc);
 items(Name, Rel, Kind, [{Part, ChunkMeta} | Rest], Idx, Acc) ->

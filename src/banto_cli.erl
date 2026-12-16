@@ -17,6 +17,7 @@ provide it via `-config` or the application environment.
 
 -export([main/1, parse/1]).
 
+-doc "Escript entry point: run the command in `Args` and halt with its exit code, or print usage and halt with 2.".
 -spec main([string()]) -> no_return().
 main(Args) ->
     case parse(Args) of

@@ -11,6 +11,7 @@ empty fragment. See ADR 0006.
 
 -export([chunk/2]).
 
+-doc "Chunk `Content` with the strategy for `Path`'s extension, as `{Text, MetaFragment}` pairs. Files without a strategy get line slices and an empty fragment.".
 -spec chunk(file:filename_all(), binary()) -> [{binary(), map()}].
 chunk(Path, Content) ->
     case strategy(Path) of

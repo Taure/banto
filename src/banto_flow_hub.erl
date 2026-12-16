@@ -15,6 +15,7 @@ fresh flow. Subscribers are monitored and dropped on disconnect.
 -type answer() :: undefined | {ok, binary()} | {error, binary()}.
 -export_type([answer/0]).
 
+-doc "Start the hub, registered locally as `banto_flow_hub`.".
 -spec start_link() -> {ok, pid()} | {error, term()}.
 start_link() ->
     gen_server:start_link({local, ?MODULE}, ?MODULE, [], []).
@@ -32,6 +33,7 @@ report(Step) ->
 subscribe() ->
     gen_server:call(?MODULE, {subscribe, self()}).
 
+-doc "The current flow's `{Steps, Answer}` without subscribing.".
 -spec snapshot() -> {[banto_knowledge:step()], answer()}.
 snapshot() ->
     gen_server:call(?MODULE, snapshot).

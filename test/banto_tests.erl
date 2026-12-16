@@ -85,6 +85,25 @@ embedder_parse_embedding_test() ->
 embedder_parse_embedding_bad_test() ->
     ?assertEqual({error, no_embedding}, banto_embedder:parse_embedding(~"{}")).
 
+embedder_handle_result_test() ->
+    Body = iolist_to_binary(json:encode(#{~"data" => [#{~"embedding" => [0.5]}]})),
+    ?assertEqual({ok, [0.5]}, banto_embedder:handle_result({{~"HTTP/1.1", 200, ~"OK"}, [], Body})),
+    ?assertEqual(
+        {error, {http_error, 429}},
+        banto_embedder:handle_result({{~"HTTP/1.1", 429, ~"Too Many"}, [], ~""})
+    ),
+    ?assertEqual({error, econnrefused}, banto_embedder:handle_result({error, econnrefused})).
+
+embedder_embed_refused_returns_error_test() ->
+    {ok, L} = gen_tcp:listen(0, []),
+    {ok, Port} = inet:port(L),
+    ok = gen_tcp:close(L),
+    Opts = #{
+        base_url => iolist_to_binary(["http://127.0.0.1:", integer_to_binary(Port)]),
+        api_key => ~"k"
+    },
+    ?assertMatch({error, _}, banto_embedder:embed(~"text", Opts)).
+
 %% --- banto_knowledge:recall_opts ---
 
 recall_opts_no_repo_hybrid_test() ->
@@ -376,6 +395,25 @@ collect_files_binary_path_test() ->
         ?assertEqual(1, length(FromList))
     after
         _ = file:delete(File),
+        _ = file:del_dir(Dir)
+    end.
+
+%% --- banto_indexer:collect_files polyglot extensions + engine build dirs ---
+
+collect_files_polyglot_test() ->
+    Dir = filename:join("/tmp", "banto_idx_" ++ integer_to_list(erlang:unique_integer([positive]))),
+    ok = filelib:ensure_path(filename:join(Dir, "Library")),
+    Wanted = [
+        "main.lua", "client.dart", "sdk.ts", "Player.cs", "core.cpp", "node.gd", "hud.gui_script"
+    ],
+    Unwanted = ["asset.png", "data.json", filename:join("Library", "gen.cs")],
+    [ok = file:write_file(filename:join(Dir, F), ~"content") || F <- Wanted ++ Unwanted],
+    try
+        Found = [filename:basename(P) || P <- banto_indexer:collect_files(Dir)],
+        ?assertEqual(lists:sort(Wanted), lists:sort(Found))
+    after
+        [file:delete(filename:join(Dir, F)) || F <- Wanted ++ Unwanted],
+        _ = file:del_dir(filename:join(Dir, "Library")),
         _ = file:del_dir(Dir)
     end.
 

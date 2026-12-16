@@ -15,6 +15,7 @@ single Datastar patch of `#results` (one-shot SSE, no held connection).
 -export([flow_html/1, answer_html/1]).
 
 %% GET /
+-doc "`GET /`: render the dashboard shell with the indexed-repo summary.".
 index(_Req) ->
     Summary =
         case banto_dashboard:repo_summary() of
@@ -24,6 +25,7 @@ index(_Req) ->
     html(page(~"banto", body(Summary))).
 
 %% POST /dashboard/search - Datastar sends {query: "..."} as signals.
+-doc "`POST` from the search box: recall the `query` signal and patch `#results` in one SSE frame.".
 search(Req) ->
     {ok, Body, _Req1} = cowboy_req:read_body(Req),
     Query = query_signal(Body),
@@ -32,6 +34,7 @@ search(Req) ->
     {status, 200, maps:from_list(datastar:sse_headers()), iolist_to_binary(Frame)}.
 
 %% POST /dashboard/index - Datastar sends {path, name}; starts a background job.
+-doc "`POST /dashboard/index`: start a background index job from the `path` and `name` signals and patch `#index-status`.".
 start_index(Req) ->
     {ok, Body, _Req1} = cowboy_req:read_body(Req),
     Msg =
@@ -48,10 +51,12 @@ start_index(Req) ->
     {status, 200, maps:from_list(datastar:sse_headers()), iolist_to_binary(Frame)}.
 
 %% GET /dashboard/index/stream - held SSE; banto_index_stream takes over.
+-doc "`GET /dashboard/index/stream`: open a held SSE stream that `m:banto_index_stream` serves.".
 index_stream(_Req) ->
     {stream, 200, maps:from_list(datastar:sse_headers()), #{}}.
 
 %% GET /dashboard/flow/stream - held SSE; banto_flow_stream observes the hub.
+-doc "`GET /dashboard/flow/stream`: open a held SSE stream that `m:banto_flow_stream` serves.".
 flow_stream(_Req) ->
     {stream, 200, maps:from_list(datastar:sse_headers()), #{}}.
 
@@ -140,6 +145,7 @@ recall(Query) ->
         {error, _} -> []
     end.
 
+-doc "The trimmed `query` signal from a Datastar request body, or `~\"\"` when absent (pure).".
 query_signal(Body) ->
     case datastar:read_signals(Body) of
         {ok, #{~"query" := Q}} when is_binary(Q) -> string:trim(Q);

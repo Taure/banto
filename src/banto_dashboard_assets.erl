@@ -7,6 +7,7 @@ serving does not depend on the cowboy version Nova happens to resolve.
 
 -export([serve/1]).
 
+-doc "Nova controller serving a whitelisted dashboard asset by request path, or 404 for any other path.".
 serve(Req) ->
     case asset(cowboy_req:path(Req)) of
         {ok, Rel, ContentType} ->

@@ -14,6 +14,7 @@ under `m:banto_index_sup`, so it survives the dashboard page that triggered it.
 start(Name, Path) ->
     banto_index_sup:start_job(Name, Path).
 
+-doc "Start an index job for repo `Name` at `Path`. Called by `m:banto_index_sup`; use `start/2` instead.".
 -spec start_link(binary(), file:filename_all()) -> {ok, pid()}.
 start_link(Name, Path) ->
     gen_server:start_link(?MODULE, [Name, Path], []).
@@ -22,7 +23,7 @@ init([Name, Path]) ->
     {ok, #{repo => Name, path => Path}, {continue, run}}.
 
 handle_continue(run, #{repo := Name, path := Path} = State) ->
-    Progress = fun(P) -> banto_index_hub:report(P) end,
+    Progress = fun banto_index_hub:report/1,
     case banto_indexer:index(banto:ctx(), Path, Name, Progress) of
         {ok, _} ->
             ok;
