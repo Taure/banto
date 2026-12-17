@@ -5,6 +5,7 @@
 
 config_defaults_test() ->
     ?assertEqual(banto_repo, banto_config:repo()),
+    ?assertEqual({127, 0, 0, 1}, banto_config:mcp_ip()),
     ?assertEqual(~"banto", banto_config:namespace()),
     ?assertEqual({bunko_embedder_stub, #{cache => true}}, banto_config:embedder()),
     ?assertEqual({gakudan_llm_stub, #{}}, banto_config:llm()),
