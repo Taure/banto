@@ -4,8 +4,10 @@
 
 -export([name/0, description/0, input_schema/0, annotations/0, output_schema/0, call/1]).
 
+-doc false.
 name() -> ~"recall".
 
+-doc false.
 annotations() ->
     #{
         title => ~"Recall across repositories",
@@ -13,6 +15,7 @@ annotations() ->
         openWorldHint => true
     }.
 
+-doc false.
 output_schema() ->
     #{
         ~"type" => ~"object",
@@ -32,9 +35,11 @@ output_schema() ->
         }
     }.
 
+-doc false.
 description() ->
     ~"Semantic search across the user's indexed repositories. Returns the most relevant code and documentation chunks with their source paths. Use this to find where something is implemented or how a pattern is used across repos.".
 
+-doc false.
 input_schema() ->
     #{
         ~"type" => ~"object",
@@ -48,6 +53,7 @@ input_schema() ->
         ~"required" => [~"query"]
     }.
 
+-doc false.
 call(Args) ->
     Query = maps:get(~"query", Args),
     Opts = banto_mcp_util:opts(Args),

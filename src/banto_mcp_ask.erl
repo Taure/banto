@@ -4,8 +4,10 @@
 
 -export([name/0, description/0, input_schema/0, annotations/0, call/1]).
 
+-doc false.
 name() -> ~"ask".
 
+-doc false.
 annotations() ->
     #{
         title => ~"Ask across repositories",
@@ -13,9 +15,11 @@ annotations() ->
         openWorldHint => true
     }.
 
+-doc false.
 description() ->
     ~"Ask a question about the user's repositories. Recalls relevant context and answers from it, citing source paths. Use this for 'how/why/where do we...' questions grounded in the actual codebase rather than guessing.".
 
+-doc false.
 input_schema() ->
     #{
         ~"type" => ~"object",
@@ -31,6 +35,7 @@ input_schema() ->
         ~"required" => [~"question"]
     }.
 
+-doc false.
 call(Args) ->
     Question = maps:get(~"question", Args),
     Opts = banto_mcp_util:opts(Args),

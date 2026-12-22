@@ -4,9 +4,11 @@
 
 -export([name/0, description/0, input_schema/0, annotations/0, call/1]).
 
+-doc false.
 name() -> ~"index_repo".
 
 %% Not read-only: it writes to (and replaces) the shared memory for a repo.
+-doc false.
 annotations() ->
     #{
         title => ~"Index a repository",
@@ -15,9 +17,11 @@ annotations() ->
         idempotentHint => true
     }.
 
+-doc false.
 description() ->
     ~"Index a repository directory into banto's shared memory so it becomes searchable via recall/ask. Re-indexing replaces the repo's previous memories. Returns the number of files and chunks stored.".
 
+-doc false.
 input_schema() ->
     #{
         ~"type" => ~"object",
@@ -32,6 +36,7 @@ input_schema() ->
         ~"required" => [~"path", ~"name"]
     }.
 
+-doc false.
 call(Args) ->
     Path = binary_to_list(maps:get(~"path", Args)),
     Name = maps:get(~"name", Args),

@@ -1,8 +1,10 @@
 -module(banto_router).
+-moduledoc "Nova routes for the dashboard listener.".
 -behaviour(nova_router).
 
 -export([routes/1]).
 
+-doc false.
 routes(_Environment) ->
     [
         #{
