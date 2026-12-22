@@ -4,7 +4,7 @@
 
 -include_lib("kernel/include/logger.hrl").
 
--export([start/2, stop/1]).
+-export([start/2, prep_stop/1, stop/1]).
 
 start(_StartType, _StartArgs) ->
     {ok, Sup} = banto_sup:start_link(),
@@ -12,6 +12,17 @@ start(_StartType, _StartArgs) ->
     _ = nova_handlers:register_handler(stream, fun banto_stream:handle/3),
     ok = maybe_start_mcp(),
     {ok, Sup}.
+
+%% OTP stops banto before nova, so without this its tree is gone while Nova still
+%% accepts requests. Only on node shutdown: `nova:drain/0` leaves the listeners
+%% stopped, which would break a suite that stops and restarts banto.
+-spec prep_stop(term()) -> term().
+prep_stop(State) ->
+    case init:get_status() of
+        {stopping, _} -> ok = nova:drain();
+        _ -> ok
+    end,
+    State.
 
 stop(_State) ->
     ok.
