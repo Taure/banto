@@ -14,7 +14,7 @@ on:
 
 jobs:
   ci:
-    uses: Taure/erlang-ci/.github/workflows/ci.yml@v2.11.0
+    uses: Taure/erlang-ci/.github/workflows/ci.yml@v2.12.1
     permissions:
       contents: write
       pull-requests: write
@@ -26,10 +26,12 @@ jobs:
       enable-hank: true
       enable-audit: true
       audit-provenance: true
-      audit-ignores: 'GHSA-g2wm-735q-3f56'
+      audit-otp: true
+      audit-otp-version: '29.2.1'
       enable-coverage: true
-      enable-elp-lint: false
-      enable-elp-eqwalize: false
+      enable-elp-lint: true
+      enable-elp-eqwalize: true
+      elp-eqwalize-scope: 'all'
       enable-sbom: false
       enable-sbom-scan: false
       enable-dependency-submission: true
