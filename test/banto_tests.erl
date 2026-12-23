@@ -221,8 +221,18 @@ finding_render_plain_text_fallback_test() ->
 
 build_request_includes_context_and_question_test() ->
     Hits = [
-        #{content => ~"defmodule Foo", metadata => #{~"repo" => ~"kura", ~"path" => ~"a.ex"}},
-        #{content => ~"-module(bar).", metadata => #{~"repo" => ~"nova", ~"path" => ~"b.erl"}}
+        #{
+            id => ~"1",
+            distance => 0.1,
+            content => ~"defmodule Foo",
+            metadata => #{~"repo" => ~"kura", ~"path" => ~"a.ex"}
+        },
+        #{
+            id => ~"2",
+            distance => 0.2,
+            content => ~"-module(bar).",
+            metadata => #{~"repo" => ~"nova", ~"path" => ~"b.erl"}
+        }
     ],
     Req = banto_knowledge:build_request(~"claude", ~"where is Foo?", Hits),
     ?assertEqual(~"claude", maps:get(model, Req)),
@@ -252,7 +262,14 @@ mcp_format_hits_empty_test() ->
     ?assertEqual(~"No matches found.", banto_mcp_util:format_hits([])).
 
 mcp_format_hits_test() ->
-    Hits = [#{content => ~"code here", metadata => #{~"repo" => ~"kura", ~"path" => ~"x.erl"}}],
+    Hits = [
+        #{
+            id => ~"1",
+            distance => 0.1,
+            content => ~"code here",
+            metadata => #{~"repo" => ~"kura", ~"path" => ~"x.erl"}
+        }
+    ],
     Out = banto_mcp_util:format_hits(Hits),
     ?assertNotEqual(nomatch, binary:match(Out, ~"[kura/x.erl]")),
     ?assertNotEqual(nomatch, binary:match(Out, ~"code here")).
@@ -299,7 +316,14 @@ mcp_recall_output_schema_test() ->
     ?assertEqual([~"hits"], maps:get(~"required", Schema)).
 
 mcp_util_hits_json_test() ->
-    Hits = [#{content => ~"code", metadata => #{~"repo" => ~"kura", ~"path" => ~"x.erl"}}],
+    Hits = [
+        #{
+            id => ~"1",
+            distance => 0.1,
+            content => ~"code",
+            metadata => #{~"repo" => ~"kura", ~"path" => ~"x.erl"}
+        }
+    ],
     ?assertEqual(
         [#{~"repo" => ~"kura", ~"path" => ~"x.erl", ~"content" => ~"code"}],
         banto_mcp_util:hits_json(Hits)
@@ -367,11 +391,17 @@ dashboard_repo_summary_html_test() ->
     ?assertNotEqual(nomatch, binary:match(Empty, ~"nothing indexed")).
 
 dashboard_results_html_test() ->
-    Hit = #{content => ~"some code", metadata => #{~"repo" => ~"kura", ~"path" => ~"x.erl"}},
+    Hit = #{
+        id => ~"1",
+        distance => 0.1,
+        content => ~"some code",
+        metadata => #{~"repo" => ~"kura", ~"path" => ~"x.erl"}
+    },
     Out = iolist_to_binary(banto_dashboard_page:results_html([Hit])),
     ?assertNotEqual(nomatch, binary:match(Out, ~"kura/x.erl")),
     ?assertNotEqual(nomatch, binary:match(Out, ~"some code")),
-    ?assertNotEqual(nomatch, binary:match(banto_dashboard_page:results_html([]), ~"no matches")).
+    Empty = iolist_to_binary(banto_dashboard_page:results_html([])),
+    ?assertNotEqual(nomatch, binary:match(Empty, ~"no matches")).
 
 dashboard_query_signal_test() ->
     ?assertEqual(~"find this", banto_dashboard_page:query_signal(~"{\"query\":\"find this\"}")),
@@ -395,7 +425,7 @@ collect_files_binary_path_test() ->
     ok = file:write_file(File, ~"# hello\nworld"),
     try
         FromList = banto_indexer:collect_files(Dir),
-        FromBinary = banto_indexer:collect_files(unicode:characters_to_binary(Dir)),
+        FromBinary = banto_indexer:collect_files(list_to_binary(Dir)),
         ?assertEqual(FromList, FromBinary),
         ?assertEqual(1, length(FromList))
     after

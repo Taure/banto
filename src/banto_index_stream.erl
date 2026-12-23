@@ -15,7 +15,7 @@ when the client disconnects.
 -define(KEEPALIVE_MS, 25000).
 
 -doc "Nova `stream` handler: reply with SSE, subscribe to `m:banto_index_hub` and patch `#jobs` on every update until the client disconnects.".
--spec handle(tuple(), term(), cowboy_req:req()) -> no_return().
+-spec handle(banto_stream:stream(), term(), cowboy_req:req()) -> no_return().
 handle({stream, Code, Headers, _Spec}, _Callback, Req0) ->
     Jobs = banto_index_hub:subscribe(),
     Req = cowboy_req:stream_reply(Code, Headers, Req0),

@@ -10,12 +10,12 @@ under `m:banto_index_sup`, so it survives the dashboard page that triggered it.
 -export([init/1, handle_continue/2, handle_call/3, handle_cast/2]).
 
 -doc "Start a background index of `Path` under repo short-name `Name`.".
--spec start(binary(), file:filename_all()) -> {ok, pid()} | {error, term()}.
+-spec start(binary(), file:filename_all()) -> supervisor:startchild_ret().
 start(Name, Path) ->
     banto_index_sup:start_job(Name, Path).
 
 -doc "Start an index job for repo `Name` at `Path`. Called by `m:banto_index_sup`; use `start/2` instead.".
--spec start_link(binary(), file:filename_all()) -> {ok, pid()}.
+-spec start_link(binary(), file:filename_all()) -> gen_server:start_ret().
 start_link(Name, Path) ->
     gen_server:start_link(?MODULE, [Name, Path], []).
 
