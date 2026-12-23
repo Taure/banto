@@ -6,7 +6,8 @@
     ask_grounds_in_context/1,
     reindex_is_idempotent/1,
     recall_repo_filter/1,
-    mcp_resources_list_and_read/1
+    mcp_resources_list_and_read/1,
+    index_unicode_paths/1
 ]).
 
 -include_lib("common_test/include/ct.hrl").
@@ -18,7 +19,8 @@ all() ->
         ask_grounds_in_context,
         reindex_is_idempotent,
         recall_repo_filter,
-        mcp_resources_list_and_read
+        mcp_resources_list_and_read,
+        index_unicode_paths
     ].
 
 init_per_suite(Config) ->
@@ -85,6 +87,20 @@ mcp_resources_list_and_read(Config) ->
     ?assertNotEqual(nomatch, binary:match(Text, ~"lib/greeting.erl")),
     ?assertEqual({error, not_found}, banto_mcp_resources:read(~"banto://repo/nope")).
 
+index_unicode_paths(Config) ->
+    case file:native_name_encoding() of
+        utf8 ->
+            Root = filename:join(?config(priv_dir, Config), "fixture_unicode"),
+            ok = filelib:ensure_dir(filename:join([Root, "日本", "x"])),
+            ok = file:write_file(filename:join([Root, "日本", "名前.md"]), ~"# 名前\nunicode_marker"),
+            ok = file:write_file(filename:join(Root, "café.erl"), ~"-module(cafe)."),
+            {ok, Stats} = banto:index(Root, #{name => ~"unicode"}),
+            ?assertEqual(2, maps:get(files, Stats)),
+            ?assertEqual([~"café.erl", ~"日本/名前.md"], paths_for_repo(~"unicode"));
+        latin1 ->
+            {skip, latin1_filenames}
+    end.
+
 %% --- helpers ---
 
 %% Builds a fixture repo whose content embeds the repo name, so every repo has
@@ -104,4 +120,8 @@ make_fixture(Config, Name) ->
 
 count_for_repo(Repo) ->
     {ok, Memories} = bunko_store:all(banto_config:store(), banto_config:namespace()),
-    length([M || M <- Memories, maps:get(~"repo", maps:get(metadata, M, #{}), undefined) =:= Repo]).
+    length([R || #{metadata := #{~"repo" := R}} <- Memories, R =:= Repo]).
+
+paths_for_repo(Repo) ->
+    {ok, Memories} = bunko_store:all(banto_config:store(), banto_config:namespace()),
+    lists:usort([P || #{metadata := #{~"repo" := R, ~"path" := P}} <- Memories, R =:= Repo]).

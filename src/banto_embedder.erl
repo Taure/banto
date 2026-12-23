@@ -78,10 +78,14 @@ build_body(Model, Text) ->
 parse_embedding(Body) ->
     case json:decode(Body) of
         #{~"data" := [#{~"embedding" := Vec} | _]} when is_list(Vec) ->
-            {ok, [float(N) || N <- Vec]};
+            floats(Vec, []);
         _ ->
             {error, no_embedding}
     end.
+
+floats([], Acc) -> {ok, lists:reverse(Acc)};
+floats([N | Rest], Acc) when is_number(N) -> floats(Rest, [float(N) | Acc]);
+floats(_, _) -> {error, no_embedding}.
 
 ensure_started() ->
     _ = inets:start(),

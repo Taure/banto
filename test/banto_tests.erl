@@ -86,6 +86,10 @@ embedder_parse_embedding_test() ->
 embedder_parse_embedding_bad_test() ->
     ?assertEqual({error, no_embedding}, banto_embedder:parse_embedding(~"{}")).
 
+embedder_parse_embedding_non_numeric_test() ->
+    Body = iolist_to_binary(json:encode(#{~"data" => [#{~"embedding" => [0.5, ~"x"]}]})),
+    ?assertEqual({error, no_embedding}, banto_embedder:parse_embedding(Body)).
+
 embedder_handle_result_test() ->
     Body = iolist_to_binary(json:encode(#{~"data" => [#{~"embedding" => [0.5]}]})),
     ?assertEqual({ok, [0.5]}, banto_embedder:handle_result({{~"HTTP/1.1", 200, ~"OK"}, [], Body})),
@@ -396,6 +400,24 @@ collect_files_binary_path_test() ->
         ?assertEqual(1, length(FromList))
     after
         _ = file:delete(File),
+        _ = file:del_dir(Dir)
+    end.
+
+collect_files_unicode_names_test() ->
+    Dir = filename:join("/tmp", "banto_idx_" ++ integer_to_list(erlang:unique_integer([positive]))),
+    Sub = filename:join(Dir, "日本"),
+    ok = filelib:ensure_path(Sub),
+    Files = [
+        filename:join(Sub, "名前.md"), filename:join(Dir, "café.erl"), filename:join(Dir, "x.日本")
+    ],
+    [ok = file:write_file(F, ~"content") || F <- Files],
+    try
+        ?assertEqual(
+            lists:sort(lists:droplast(Files)), lists:sort(banto_indexer:collect_files(Dir))
+        )
+    after
+        [file:delete(F) || F <- Files],
+        _ = file:del_dir(Sub),
         _ = file:del_dir(Dir)
     end.
 
