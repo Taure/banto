@@ -1,6 +1,6 @@
 -module(banto_SUITE).
 
--export([all/0, init_per_suite/1]).
+-export([all/0, init_per_suite/1, end_per_suite/1]).
 -export([
     index_and_recall/1,
     ask_grounds_in_context/1,
@@ -39,6 +39,9 @@ init_per_suite(Config) ->
     catch
         Class:Reason -> {skip, {banto_db_setup, Class, Reason}}
     end.
+
+end_per_suite(_Config) ->
+    ok.
 
 index_and_recall(Config) ->
     {Root, Greeting} = make_fixture(Config, ~"fixture"),
