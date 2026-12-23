@@ -1,6 +1,6 @@
 -module(banto_review_SUITE).
 
--export([all/0, init_per_suite/1]).
+-export([all/0, init_per_suite/1, end_per_suite/1]).
 -export([
     swarm_returns_all_reviews/1,
     security_reviewer_catches_injection/1,
@@ -38,6 +38,9 @@ init_per_suite(Config) ->
     catch
         Class:Reason -> {skip, {banto_db_setup, Class, Reason}}
     end.
+
+end_per_suite(_Config) ->
+    ok.
 
 swarm_returns_all_reviews(_Config) ->
     Diff = ~"--- a/x.erl\n+++ b/x.erl\n@@\n+f() -> ok.\n",

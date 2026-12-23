@@ -6,12 +6,12 @@
 -export([init/1]).
 
 -doc "Start the supervisor, registered locally as `banto_index_sup`.".
--spec start_link() -> {ok, pid()} | {error, term()}.
+-spec start_link() -> supervisor:startlink_ret().
 start_link() ->
     supervisor:start_link({local, ?MODULE}, ?MODULE, []).
 
 -doc "Start a temporary `m:banto_index_job` indexing `Path` as repo `Name`.".
--spec start_job(binary(), file:filename_all()) -> {ok, pid()} | {error, term()}.
+-spec start_job(binary(), file:filename_all()) -> supervisor:startchild_ret().
 start_job(Name, Path) ->
     supervisor:start_child(?MODULE, [Name, Path]).
 

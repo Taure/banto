@@ -59,7 +59,14 @@ answer_html_ok_test() ->
     ?assertNotEqual(nomatch, binary:match(H, ~"<pre>")).
 
 answer_html_hits_test() ->
-    Hits = [#{content => ~"code", metadata => #{~"repo" => ~"kura", ~"path" => ~"x.erl"}}],
+    Hits = [
+        #{
+            id => ~"1",
+            distance => 0.1,
+            content => ~"code",
+            metadata => #{~"repo" => ~"kura", ~"path" => ~"x.erl"}
+        }
+    ],
     H = iolist_to_binary(banto_dashboard_page:answer_html({hits, Hits})),
     ?assertNotEqual(nomatch, binary:match(H, ~"kura/x.erl")).
 

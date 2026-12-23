@@ -105,7 +105,7 @@ to_path_list(P) -> P.
 walk(Path, Acc) ->
     case filelib:is_dir(Path) of
         true ->
-            case lists:member(list_to_binary(filename:basename(Path)), ?SKIP_DIRS) of
+            case lists:member(path_binary(filename:basename(Path)), ?SKIP_DIRS) of
                 true ->
                     Acc;
                 false ->
@@ -125,7 +125,7 @@ walk_entries([P | Rest], Acc) ->
     walk_entries(Rest, walk(P, Acc)).
 
 wanted(Path) ->
-    lists:member(list_to_binary(filename:extension(Path)), ?EXTS) andalso
+    lists:member(path_binary(filename:extension(Path)), ?EXTS) andalso
         filelib:file_size(Path) =< ?MAX_BYTES.
 
 %% --- storing ---
@@ -214,11 +214,7 @@ delete_existing(Ctx, Name) ->
     NS = maps:get(namespace, Ctx),
     case bunko_store:all(Store, NS) of
         {ok, Memories} ->
-            Ids = [
-                maps:get(id, M)
-             || M <- Memories,
-                maps:get(~"repo", maps:get(metadata, M, #{}), undefined) =:= Name
-            ],
+            Ids = [Id || #{id := Id, metadata := #{~"repo" := Repo}} <- Memories, Repo =:= Name],
             delete_ids(Store, Ids);
         {error, _} = Err ->
             Err
@@ -230,8 +226,13 @@ delete_ids(Store, Ids) -> bunko_store:delete(Store, Ids).
 relative(Root, Path) ->
     R = string:trim(filename:flatten(Root), trailing, "/"),
     case string:prefix(Path, R ++ "/") of
-        nomatch -> list_to_binary(Path);
-        Rel -> list_to_binary(Rel)
+        nomatch -> path_binary(Path);
+        Rel -> path_binary(Rel)
+    end.
+
+path_binary(Path) ->
+    case unicode:characters_to_binary(Path, unicode, file:native_name_encoding()) of
+        Bin when is_binary(Bin) -> Bin
     end.
 
 kind(Path) ->

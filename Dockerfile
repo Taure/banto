@@ -1,5 +1,5 @@
 # Build the prod release as a self-contained OCI image (deploy anywhere).
-FROM erlang:29 AS build
+FROM erlang:29.2.1 AS build
 WORKDIR /src
 # Deps first for layer caching.
 COPY rebar.config rebar.lock ./
@@ -12,7 +12,7 @@ COPY priv ./priv
 RUN rebar3 as prod release
 
 # Self-contained runtime (the release bundles ERTS). Match the build image's
-# Debian release so the bundled ERTS finds a compatible glibc - erlang:29 is
+# Debian release so the bundled ERTS finds a compatible glibc - erlang:29.2.1 is
 # trixie-based, so the runtime must be trixie too.
 FROM debian:trixie-slim AS runtime
 RUN apt-get update \

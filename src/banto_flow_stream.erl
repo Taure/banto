@@ -13,7 +13,7 @@ here. See ADR 0007.
 -hank([{unnecessary_function_arguments, [{handle, 3, 2}]}]).
 
 -doc "Nova `stream` handler: reply with SSE, subscribe to `m:banto_flow_hub` and push `#flow` and `#answer` patches until the client disconnects.".
--spec handle(tuple(), term(), cowboy_req:req()) -> no_return().
+-spec handle(banto_stream:stream(), term(), cowboy_req:req()) -> no_return().
 handle({stream, Code, Headers, _Spec}, _Callback, Req0) ->
     Req = cowboy_req:stream_reply(Code, Headers, Req0),
     {Steps, Answer} = banto_flow_hub:subscribe(),
