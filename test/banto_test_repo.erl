@@ -25,12 +25,12 @@
 otp_app() -> banto.
 
 start() ->
-    application:set_env(pg_types, uuid_format, string),
-    application:set_env(kura, dialect, kura_dialect_pg),
+    Backend = kura_backend_postgres,
     application:set_env(banto, banto_test_repo, #{
         pool => banto_test_repo,
-        pool_module => kura_pool_pgo,
-        driver_module => kura_driver_pgo,
+        dialect => Backend:dialect(),
+        pool_module => Backend:pool_module(),
+        driver_module => Backend:driver_module(),
         database => env(~"BANTO_TEST_DB", ~"banto_test"),
         host => env(~"BANTO_TEST_DB_HOST", ~"localhost"),
         port => env_int(~"BANTO_TEST_DB_PORT", 5559),
