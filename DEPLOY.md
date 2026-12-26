@@ -42,14 +42,16 @@ docker run -p 8080:8080 -e BANTO_ROLE=dashboard \
 | `BANTO_MODEL` | no | default `claude-sonnet-4-6` |
 | `EMBED_MODEL` | no | default `text-embedding-3-small` |
 | `EMBEDDING_DIM` | no | default `1536` (must match the embed model) |
-| `BANTO_DB_SSL` | no | default `true`: TLS, with the server certificate and hostname verified against the image's CA bundle. `false` only for a database on the same host or a private network |
+| `BANTO_DB_TLS` | no | default `bound`: TLS without a certificate check, the server proven by SCRAM-SHA-256-PLUS bound to the TLS session. `off` only for a database on the same host or a private network |
 | `BANTO_DB_TIMEOUT` | no | default `60000` ms: the deadline after which a statement is cancelled. Re-indexing a repo reads the whole namespace in one statement, which outgrows the driver's 15 s default |
 
 The schema is created on boot (`banto:ensure_schema/0`, idempotent).
 
-TLS refuses to connect, rather than fall back to plain text, when the server
-declines TLS or presents a certificate the CA bundle does not trust or that does
-not name `BANTO_DB_HOST`.
+Clever's Postgres add-on presents a certificate that does not verify against a
+public CA bundle, so `bound` skips the certificate check and authenticates the
+server through channel binding instead: a man in the middle cannot complete the
+bound SCRAM exchange. banto refuses to connect, rather than fall back, when the
+server declines TLS or does not offer SCRAM-SHA-256-PLUS.
 
 ## Notes
 
